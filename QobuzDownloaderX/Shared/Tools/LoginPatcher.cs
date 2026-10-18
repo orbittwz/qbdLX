@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Runtime.InteropServices;
 using CefSharp;
 using CefSharp.WinForms;
 using System.Threading.Tasks;
@@ -14,16 +15,23 @@ namespace QobuzDownloaderX.Shared.Tools
         private int _id;
         private string _token;
 
+        [DllImport("user32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool SetProcessDpiAwarenessContext(IntPtr value);
+
+        private static readonly IntPtr DPI_AWARENESS_CONTEXT_UNAWARE =
+            new IntPtr(-1);
+
         public LoginPatcher(string email, string pwd)
         {
             this.Name = "LoginPatcher";
             this.Text = "qbdLX | Login Patcher";
             this._email = email;
             this._pwd = pwd;
+            this.AutoScaleMode = AutoScaleMode.Font;
             this.Width = 1280;
             this.Height = 1024;
             this.StartPosition = FormStartPosition.CenterScreen;
-            this.Dock = DockStyle.Fill;
         }
 
         public string Token
@@ -55,6 +63,12 @@ namespace QobuzDownloaderX.Shared.Tools
                 RootCachePath = cefCachePath,
                 CachePath = Path.Combine(cefCachePath, "Cache")
             };
+            bool result = SetProcessDpiAwarenessContext(
+                DPI_AWARENESS_CONTEXT_UNAWARE);
+            if (!result)
+            {
+                int error = Marshal.GetLastWin32Error();
+            }
             Cef.Initialize(settings, performDependencyCheck: true, browserProcessHandler: null);
             var browser = new ChromiumWebBrowser("https://play.qobuz.com");
             this.Controls.Add(browser);
