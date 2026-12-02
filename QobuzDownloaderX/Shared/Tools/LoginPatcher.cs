@@ -55,9 +55,7 @@ namespace QobuzDownloaderX.Shared.Tools
             // Initialize CefSharp (once per application)
             CefRuntime.SubscribeAnyCpuAssemblyResolver();
             string cefCachePath = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "CEF",
-                "qbdLX");
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CEF", "qbdLX", this._email);
             var settings = new CefSettings
             {
                 RootCachePath = cefCachePath,
